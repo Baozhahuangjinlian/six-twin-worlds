@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Six Twin Worlds — Spot the Difference</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #10131f; }
+  body {
+    font-family: Georgia, "Times New Roman", serif; color: #f3ead2;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+    background: radial-gradient(1200px 700px at 50% 30%, #1d2440 0%, #10131f 70%);
+  }
+  #stage { width: 1280px; height: 800px; position: relative; flex: none; transform-origin: center center; }
+  #hud {
+    height: 78px; display: flex; align-items: center; gap: 18px; padding: 6px 14px;
+    background: linear-gradient(#2a2140, #1d1830); border-bottom: 3px solid #c9a227;
+  }
+  #brand { min-width: 300px; }
+  #brand h1 { font-size: 27px; letter-spacing: .5px; color: #ffd75e; line-height: 1; white-space: nowrap; }
+  #brand p { font-size: 14.5px; font-style: italic; color: #cfc4a5; margin-top: 3px; white-space: nowrap; }
+  #counter { text-align: center; min-width: 210px; }
+  #counter b { font-size: 38px; color: #ffd75e; line-height: .95; }
+  #counter span { display: block; font-size: 12.5px; letter-spacing: 3px; color: #cfc4a5; }
+  #dots { display: flex; gap: 5px; justify-content: center; margin-top: 3px; }
+  #dots i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid #8f855f; display: block; }
+  #dots i.on { background: #57e6a3; border-color: #57e6a3; }
+  .stat { text-align: center; min-width: 74px; }
+  .stat b { font-size: 26px; display: block; line-height: 1; }
+  .stat span { font-size: 11px; letter-spacing: 2px; color: #b7ab87; }
+  #timer.low b { color: #ff7a6b; }
+  button {
+    font-family: inherit; font-size: 16px; cursor: pointer; color: #f3ead2;
+    background: #3a2f57; border: 2px solid #c9a227; border-radius: 10px; padding: 8px 13px;
+  }
+  button:hover { background: #4a3c6e; }
+  button.active { background: #ffd75e; color: #241b38; font-weight: bold; }
+  #panels { display: flex; gap: 12px; padding: 10px 8px 0; }
+  .panel-wrap { position: relative; }
+  .panel-label {
+    position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 3;
+    background: rgba(16,14,28,.78); color: #ffd75e; letter-spacing: 3px; font-size: 14px;
+    padding: 3px 14px; border-radius: 999px; border: 1px solid #c9a227; pointer-events: none;
+  }
+  canvas.panel {
+    display: block; width: 624px; height: 562px; border: 3px solid #c9a227; border-radius: 14px;
+    background: #222; cursor: crosshair;
+  }
+  #foot { padding: 11px 14px 0; }
+  #chips { display: flex; gap: 8px; justify-content: center; }
+  #chips button { font-size: 16.5px; padding: 8px 16px; border-radius: 999px; border-color: #6b5f8f; }
+  #chips button.here { background: #ffd75e; color: #241b38; font-weight: bold; border-color: #ffd75e; }
+  #chips button.done { border-color: #57e6a3; color: #57e6a3; }
+  #foundline { text-align: center; font-size: 18px; font-style: italic; color: #e8dcbb; margin-top: 9px; min-height: 24px; }
+  #keys { text-align: center; font-size: 14.5px; color: #9d9274; margin-top: 5px; }
+  #overlay {
+    position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+    background: rgba(10,9,20,.55); z-index: 5;
+  }
+  #overlay.show { display: flex; }
+  #card {
+    background: linear-gradient(#2e2450, #1d1836); border: 3px solid #ffd75e; border-radius: 20px;
+    padding: 34px 52px; text-align: center; max-width: 640px; box-shadow: 0 24px 70px rgba(0,0,0,.6);
+  }
+  #card h2 { font-size: 44px; color: #ffd75e; margin-bottom: 10px; }
+  #card p { font-size: 19px; line-height: 1.5; color: #f3ead2; }
+  #card button { margin-top: 20px; font-size: 20px; padding: 12px 30px; background: #ffd75e; color: #241b38; font-weight: bold; }
+  #test-results { display: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="hud">
+    <div id="brand"><h1>Six Twin Worlds</h1><p id="level-name">Scene 1 · Harbor Dawn</p></div>
+    <div id="counter"><b id="left">10 LEFT</b><span>DIFFERENCES HIDING</span><div id="dots"></div></div>
+    <div class="stat" id="timer"><b id="time">3:00</b><span>TIME</span></div>
+    <div class="stat"><b id="score">0</b><span>SCORE</span></div>
+    <div class="stat"><b id="streak">×0</b><span>STREAK</span></div>
+    <button id="hint-btn" title="Hint (H)">Hint (3)</button>
+    <button id="lens-btn" title="Magnifier lens (L)">Lens</button>
+    <button id="pause-btn" title="Pause (P)">Pause</button>
+    <button id="restart-btn" title="Restart scene (R)">Restart</button>
+  </div>
+  <div id="panels">
+    <div class="panel-wrap"><div class="panel-label">ORIGINAL</div><canvas class="panel" id="panel-a" width="800" height="720"></canvas></div>
+    <div class="panel-wrap"><div class="panel-label">TWIN — SPOT WHAT CHANGED</div><canvas class="panel" id="panel-b" width="800" height="720"></canvas></div>
+  </div>
+  <div id="foot">
+    <div id="chips"></div>
+    <div id="foundline"></div>
+    <div id="keys">Click a difference on <b>either</b> picture · wrong clicks cost 5 seconds · <b>H</b> hint · <b>L</b> lens · <b>←↑↓→</b> crosshair, <b>Enter</b> mark · <b>Tab</b> switch picture · <b>1–6</b> scenes · <b>P</b> pause · <b>M</b> sound</div>
+  </div>
+  <div id="overlay"><div id="card"><h2 id="card-title"></h2><p id="card-body"></p><button id="card-btn"></button></div></div>
+  <pre id="test-results"></pre>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
